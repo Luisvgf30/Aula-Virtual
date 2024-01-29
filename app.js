@@ -16,7 +16,6 @@ mongoose.connect('mongodb://localhost:27017/REDACTED&w=majority',
   })
   .then(db=>console.log('db connect'))
   .catch(err=>console.log(err));
-  
 
 // view engine setup
 app.set('views', path.join(__dirname, 'views'));
