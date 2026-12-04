@@ -23,8 +23,7 @@ const AsignaturaSchema = new Schema({
 
 
 AsignaturaSchema.methods.findAll = async function () {
-  const Asignatura = mongoose.model("asignaturas", AsignaturaSchema);
-  return await Asignatura.find();
+  return await mongoose.model('asignatura').find();
 };
 
 AsignaturaSchema.methods.insert = async function () {
@@ -38,8 +37,7 @@ AsignaturaSchema.methods.insert = async function () {
 };
 
 AsignaturaSchema.methods.update = async (id, asignatura) => {
-  const Asignatura = mongoose.model("asignaturas", AsignaturaSchema);
-  await Asignatura.updateOne({ _id: id }, asignatura)
+  await mongoose.model('asignatura').updateOne({ _id: id }, asignatura)
     .then(res => {
       console.log("saved: " + res);
     }).catch(err => {
@@ -48,8 +46,7 @@ AsignaturaSchema.methods.update = async (id, asignatura) => {
 };
 
 AsignaturaSchema.methods.delete = async function (id) {
-  const Asignatura = mongoose.model("asignaturas", AsignaturaSchema);
-  await Asignatura.deleteOne({ _id: id })
+  await mongoose.model('asignatura').deleteOne({ _id: id })
     .then(res => {
       console.log("delete: " + res);
     }).catch(err => {
@@ -59,13 +56,12 @@ AsignaturaSchema.methods.delete = async function (id) {
 };
 
 AsignaturaSchema.methods.findById = async function (id) {
-  const Asignatura = mongoose.model("asignaturas", AsignaturaSchema);
-  return await Asignatura.findById(id);
+  return await mongoose.model('asignatura').findById(id);
 };
 
-AsignaturaSchema.methods.findSearch = async function (search, asignatura) {
-  const Asignatura = mongoose.model("asignaturas", AsignaturaSchema);
-  return await Asignatura.find({ 'title': new RegExp(search, 'i'), 'asignatura': asignatura });
+AsignaturaSchema.methods.findSearch = async function (search) {
+  const filter = search ? { nombre: new RegExp(search, 'i') } : {};
+  return await mongoose.model('asignatura').find(filter);
 };
 
 module.exports = mongoose.model('asignatura', AsignaturaSchema);

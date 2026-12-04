@@ -1,3 +1,5 @@
+require('dotenv').config();
+
 var createError = require('http-errors');
 var express = require('express');
 const fileUpload = require('express-fileupload');
@@ -10,33 +12,35 @@ const session = require('express-session');
 const passport = require('passport');
 
 var app = express();
-app.use(fileUpload());
+app.use(fileUpload({
+  limits: { fileSize: 10 * 1024 * 1024 },
+  abortOnLimit: true
+}));
 
 require('./database');
 require('./passport/local-auth');
-const mongoose = require('mongoose');
 
 var usersRouter = require('./routes/users');
 var asignaturasRouter = require('./routes/asignaturas');
 var aulavirtualRouter = require('./routes/aulavirtual');
 
 app.set('port', process.env.PORT || 3000);
-//app.set('views', path.join(__dirname, 'views'));
-//app.set('view engine', 'ejs');
-
-
-// view engine setup
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
-
 
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use("/public", express.static(path.resolve(__dirname + '/public')));
+
+const sessionSecret = process.env.SESSION_SECRET || 'dev-secret-cambia-esto';
+if (!process.env.SESSION_SECRET) {
+  console.warn('SESSION_SECRET no está definido; usando un valor de desarrollo.');
+}
+
 app.use(session({
-  secret: 'mysecretsession',
+  secret: sessionSecret,
   resave: false,
   saveUninitialized: false
 }));
@@ -50,23 +54,19 @@ app.use((req, res, next) => {
   next();
 });
 
-
 app.use('/', usersRouter);
 app.use('/', asignaturasRouter);
 app.use('/', aulavirtualRouter);
 
-
 // catch 404 and forward to error handler
 app.use(function(req, res, next) {
-next(createError(404));
+  next(createError(404));
 });
 
 // error handler
 app.use(function(err, req, res, next) {
-  // set locals, only providing error in development
   res.locals.message = err.message;
   res.locals.error = req.app.get('env') === 'development' ? err : {};
-  // render the error page
   res.status(err.status || 500);
   res.render('error');
 });

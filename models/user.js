@@ -57,7 +57,7 @@ userSchema.methods.insert= async function () {
 
 // update usuario
 userSchema.methods.update= async (id, usuario) => {
-  const User = mongoose.model("users", userSchema);
+  const User = mongoose.model("user", userSchema);
   await User.updateOne({_id: id}, usuario)
   .then(res => {
     console.log("delete: " + res);
@@ -67,7 +67,7 @@ userSchema.methods.update= async (id, usuario) => {
 
 // delete usuario
 userSchema.methods.delete= async function (id) {
-  const User = mongoose.model("users", userSchema);
+  const User = mongoose.model("user", userSchema);
   await User.deleteOne({_id: id})
   .then(res => {
     console.log("delete: " + res);

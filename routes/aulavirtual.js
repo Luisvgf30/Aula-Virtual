@@ -1,11 +1,9 @@
 const router = require('express').Router();
-const passport = require('passport');
 const Asignatura = require('../models/asignatura');
-const { default: mongoose } = require('mongoose');
-const path = require('path'); // Asegúrate de importar el módulo 'path'
+const path = require('path');
 const Sugerencia = require('../models/sugerencia');
 const Usuario = require("../models/user");
-const Mail = require("../public/javascripts/mail");
+const { enviarmail } = require("../services/mailer");
 
 //Aula virtual con las asignaturas
 router.get("/aulavirtual", isAuthenticated, async (req, res) => {
@@ -65,7 +63,7 @@ router.get(
                 for (let j = 0; j < alumnos[i].asignaturas.length; j++) {
                 console.log(alumnos[i].asignaturas[j].toString());
                     if (alumnos[i].asignaturas[j].toString() == id) {
-                    enviarmail("no-reply@example.com", alumnos[i].email, "Eliminar Software", `Software de la asignatura ${asignatura.nombre} ha sido eliminado`);
+                    enviarmail(process.env.MAIL_FROM, alumnos[i].email, "Eliminar Software", `Software de la asignatura ${asignatura.nombre} ha sido eliminado`);
                     }
                 }
             }
@@ -116,7 +114,7 @@ router.post("/miasignatura/editsoftware/:id/:index", isAuthenticated, async (req
          for (let j = 0; j < alumnos[i].asignaturas.length; j++) {
          console.log(alumnos[i].asignaturas[j].toString());
              if (alumnos[i].asignaturas[j].toString() == id) {
-             enviarmail("no-reply@example.com", alumnos[i].email, "Edición Software", `Software de la asignatura ${asignatura.nombre} ha sido editado`);
+             enviarmail(process.env.MAIL_FROM, alumnos[i].email, "Edición Software", `Software de la asignatura ${asignatura.nombre} ha sido editado`);
              }
          }
      }
@@ -153,7 +151,7 @@ router.post('/miasignatura/editsoftware/upload/:id/:index', async (req, res) => 
             for (let j = 0; j < alumnos[i].asignaturas.length; j++) {
             console.log(alumnos[i].asignaturas[j].toString());
                 if (alumnos[i].asignaturas[j].toString() == id) {
-                enviarmail("no-reply@example.com", alumnos[i].email, "Edición Software", `Software de la asignatura ${asignatura.nombre} ha sido editado`);
+                enviarmail(process.env.MAIL_FROM, alumnos[i].email, "Edición Software", `Software de la asignatura ${asignatura.nombre} ha sido editado`);
                 }
             }
         }
@@ -206,7 +204,7 @@ router.post("/miasignatura/addsoftware/:id", isAuthenticated, async (req, res, n
         for (let j = 0; j < alumnos[i].asignaturas.length; j++) {
         console.log(alumnos[i].asignaturas[j].toString());
             if (alumnos[i].asignaturas[j].toString() == id) {
-            enviarmail("no-reply@example.com", alumnos[i].email, "Software añadido", `Software de la asignatura ${asignatura.nombre} ha sido añadido`);
+            enviarmail(process.env.MAIL_FROM, alumnos[i].email, "Software añadido", `Software de la asignatura ${asignatura.nombre} ha sido añadido`);
             }
         }
     }
@@ -243,7 +241,7 @@ router.post('/miasignatura/addsoftware/upload/:id', async (req, res) => {
             for (let j = 0; j < alumnos[i].asignaturas.length; j++) {
             console.log(alumnos[i].asignaturas[j].toString());
                 if (alumnos[i].asignaturas[j].toString() == id) {
-                enviarmail("no-reply@example.com", alumnos[i].email, "Software añadido", `Software de la asignatura ${asignatura.nombre} ha sido añadido`);
+                enviarmail(process.env.MAIL_FROM, alumnos[i].email, "Software añadido", `Software de la asignatura ${asignatura.nombre} ha sido añadido`);
                 }
             }
         }
@@ -279,7 +277,7 @@ router.post('/sugerencia', isAuthenticated, async (req, res) => {
         const administradores = await usuario.findRol("Administrador");
 
         for (let i = 0; i < administradores.length; i++) {
-            enviarmail("no-reply@example.com", administradores[i].email, "Sugerencia", suge.contenido);
+            enviarmail(process.env.MAIL_FROM, administradores[i].email, "Sugerencia", suge.contenido);
         }
         
         const enviado = true;
@@ -292,13 +290,6 @@ router.post('/sugerencia', isAuthenticated, async (req, res) => {
     }
 });
 
-
-router.post('/miasignatura/mail', isAuthenticated, async (req, res, next) => {
-
-    enviarmail("example@example.com", "example@example.com", "prueba", "hola aaaaaaa");
-
-
-});
 
 function isAuthenticated(req, res, next) {
     if (req.isAuthenticated()) {

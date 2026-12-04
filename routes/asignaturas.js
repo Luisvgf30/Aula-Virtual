@@ -2,11 +2,9 @@ const express = require("express");
 const router = express.Router();
 const Asignatura = require("../models/asignatura");
 const Usuario = require("../models/user");
-const mongoose = require("mongoose");
-const Mail = require("../public/javascripts/mail");
-const fs = require('fs');// filesystem
-const csv = require('csv-parser');// Encargado de parsear
-const result = [];
+const { enviarmail } = require("../services/mailer");
+const fs = require('fs');
+const csv = require('csv-parser');
 
 router.get("/asignaturas", isAuthenticated, async (req, res) => {
   if (req.user.rol == "Administrador") {
@@ -63,6 +61,8 @@ router.post('/asignaturas/addAsignaturaCSV', (req, res) => {
 });
 
 const readCsvFile = async (fileName) => {
+  const result = [];
+
   await fs.createReadStream(fileName)
     .pipe(csv({ separator: ";" }))
     .on("data", (data) => result.push(data))
@@ -129,7 +129,7 @@ router.get(
       for (let j = 0; j < alumnos[i].asignaturas.length; j++) {
         console.log(alumnos[i].asignaturas[j].toString());
           if (alumnos[i].asignaturas[j].toString() == id) {
-            enviarmail("no-reply@example.com", alumnos[i].email, "Borrar Asignatura", `Asignatura ${asignatura.nombre} ha sido eliminada`);
+            enviarmail(process.env.MAIL_FROM, alumnos[i].email, "Borrar Asignatura", `Asignatura ${asignatura.nombre} ha sido eliminada`);
           }
       }
     }
@@ -164,7 +164,7 @@ router.post("/asignaturas/edit/:id", isAuthenticated, async (req, res, next) => 
     for (let j = 0; j < alumnos[i].asignaturas.length; j++) {
       console.log(alumnos[i].asignaturas[j].toString());
         if (alumnos[i].asignaturas[j].toString() == id) {
-          enviarmail("no-reply@example.com", alumnos[i].email, "Edición Asignatura", `Asignatura ${asignatura.nombre} ha sido editada`);
+          enviarmail(process.env.MAIL_FROM, alumnos[i].email, "Edición Asignatura", `Asignatura ${asignatura.nombre} ha sido editada`);
         }
     }
   }
@@ -194,8 +194,15 @@ router.get("/asignaturas/search", isAuthenticated, async (req, res, next) => {
   const asignatura = new Asignatura();
   let search = req.query.search;
   const asignaturas = await asignatura.findSearch(search, req.user._id);
-  res.render("asignaturas", {
+
+  const usuario = new Usuario();
+  const alumnos = await usuario.findRol("Alumno");
+  const profesores = await usuario.findRol("Profesor");
+
+  res.render("elements/asignaturas", {
     asignaturas,
+    alumnos,
+    profesores
   });
 });
 

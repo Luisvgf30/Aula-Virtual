@@ -42,8 +42,7 @@ passport.use('local-signup', new LocalStrategy({
     //console.log(newUser);
 
     await newUser.insert();
-    //done(null, null);
-    return done(null, req.user);
+    return done(null, newUser);
   }
 }));
 

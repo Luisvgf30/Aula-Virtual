@@ -2,10 +2,8 @@ const router = require('express').Router();
 const passport = require('passport');
 const user = require('../models/user');
 const Asignatura = require('../models/asignatura');
-const { default: mongoose } = require('mongoose');
-const fs = require('fs');// filesystem
-const csv = require('csv-parser');// Encargado de parsear
-const result = [];
+const fs = require('fs');
+const csv = require('csv-parser');
 
 router.get('/', (req, res, next) => {
   res.render('signin');
@@ -19,17 +17,14 @@ router.post('/usuarios/add', passport.authenticate('local-signup', {
 }));
 
 router.get('/usuarios/addusuarios', isAuthenticated, async (req, res, next) => {
-  if (req.user.rol == "Administrador") {
-    var usuario = new user();
-    var asignatura = new Asignatura();
-
-    const asignaturas = await asignatura.findAll();
-
-    usuario = await usuario.findById(req.params.id);
-    res.render('adds/addusuarios', { usuario, asignaturas });
-  } else {
+  if (req.user.rol !== "Administrador") {
     return res.redirect("/profile");
   }
+
+  const asignatura = new Asignatura();
+  const asignaturas = await asignatura.findAll();
+
+  res.render('adds/addusuarios', { asignaturas });
 });
 
 router.post('/usuarios/addUserCSV', async (req, res) => {
@@ -162,17 +157,10 @@ router.post('/signin', passport.authenticate('local-signin', {
 }));
 
 router.get('/profile', isAuthenticated, async (req, res, next) => {
-  const usuario = new user;
-
-  var asignatura = new Asignatura();
+  const asignatura = new Asignatura();
   const asignaturas = await asignatura.findAll();
 
-  let { id } = req.params;
-  let miusuario = await usuario.findById(id);
-
-  res.render('elements/profile', {
-    miusuario: miusuario, asignaturas: asignaturas
-  });
+  res.render('elements/profile', { asignaturas });
 });
 
 router.get("/logout", function (req, res, next) {
